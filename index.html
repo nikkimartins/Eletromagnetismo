@@ -1,0 +1,388 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards - Eletromagnetismo</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #06152e, #075985, #0891b2);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        header h1 {
+            font-size: 35px;
+            margin-bottom: 12px;
+        }
+
+        header p {
+            color: #cceeff;
+            font-size: 16px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            margin: 20px auto;
+        }
+
+        .progresso {
+            margin-bottom: 20px;
+            color: #d9f5ff;
+            font-size: 16px;
+        }
+
+        .barra {
+            background: #164e63;
+            height: 8px;
+            border-radius: 20px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .preenchimento {
+            height: 100%;
+            width: 0%;
+            background: #67e8f9;
+            transition: width 0.3s;
+        }
+
+        .flashcard {
+            height: 300px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .card-interno {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .flashcard.virado .card-interno {
+            transform: rotateY(180deg);
+        }
+
+        .frente, .verso {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            box-shadow: 0 10px 30px #0005;
+        }
+
+        .frente {
+            background: linear-gradient(135deg, #ffffff, #dbeafe);
+            color: #082f49;
+        }
+
+        .verso {
+            background: linear-gradient(135deg, #0e7490, #164e63);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .frente h2, .verso h2 {
+            font-size: 23px;
+            margin-bottom: 20px;
+        }
+
+        .frente p, .verso p {
+            font-size: 19px;
+            line-height: 1.6;
+        }
+
+        .dica {
+            margin-top: 20px;
+            font-size: 13px;
+            opacity: 0.7;
+        }
+
+        .botoes {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        button {
+            border: none;
+            padding: 13px 22px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            opacity: 0.9;
+        }
+
+        .anterior, .proximo {
+            background: #67e8f9;
+            color: #082f49;
+        }
+
+        .virar {
+            background: white;
+            color: #075985;
+        }
+
+        .reiniciar {
+            background: #164e63;
+            color: white;
+            border: 1px solid #67e8f9;
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 30px;
+            color: #cceeff;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        @media (max-width: 500px) {
+            header h1 {
+                font-size: 27px;
+            }
+
+            .flashcard {
+                height: 330px;
+            }
+
+            .frente p, .verso p {
+                font-size: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>⚡ Eletromagnetismo</h1>
+        <p>Aprenda Física com flashcards interativos!</p>
+    </header>
+
+    <main class="container">
+
+        <div class="progresso">
+            <span id="contador">Pergunta 1 de 20</span>
+            <div class="barra">
+                <div class="preenchimento" id="barra"></div>
+            </div>
+        </div>
+
+        <div class="flashcard" id="flashcard" onclick="virarCard()">
+            <div class="card-interno">
+
+                <div class="frente">
+                    <h2>❓ Pergunta</h2>
+                    <p id="pergunta"></p>
+                    <span class="dica">Clique no cartão para ver a resposta</span>
+                </div>
+
+                <div class="verso">
+                    <h2>💡 Resposta</h2>
+                    <p id="resposta"></p>
+                    <span class="dica">Clique novamente para voltar</span>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="botoes">
+            <button class="anterior" onclick="anterior(event)">
+                ◀ Anterior
+            </button>
+
+            <button class="virar" onclick="virarBotao(event)">
+                ↻ Virar cartão
+            </button>
+
+            <button class="proximo" onclick="proximo(event)">
+                Próximo ▶
+            </button>
+        </div>
+
+        <div class="botoes">
+            <button class="reiniciar" onclick="reiniciar()">
+                ↻ Reiniciar estudo
+            </button>
+        </div>
+
+    </main>
+
+    <footer>
+        <p>⚡ Flashcards de Física | Eletromagnetismo</p>
+        <p>Estude, pratique e teste seus conhecimentos!</p>
+    </footer>
+
+    <script>
+        const cards = [
+            {
+                pergunta: "1. O que é Eletromagnetismo?",
+                resposta: "É a área da Física que estuda a relação entre eletricidade e magnetismo."
+            },
+            {
+                pergunta: "2. O que é um campo magnético?",
+                resposta: "É a região do espaço onde forças magnéticas podem atuar."
+            },
+            {
+                pergunta: "3. O que é corrente elétrica?",
+                resposta: "É o movimento ordenado de cargas elétricas em um condutor."
+            },
+            {
+                pergunta: "4. O que é um ímã?",
+                resposta: "É um objeto que produz campo magnético e atrai materiais ferromagnéticos."
+            },
+            {
+                pergunta: "5. Quais são os polos de um ímã?",
+                resposta: "Polo Norte e polo Sul. Polos iguais se repelem e polos diferentes se atraem."
+            },
+            {
+                pergunta: "6. O que é um eletroímã?",
+                resposta: "É um dispositivo que produz campo magnético por meio de corrente elétrica."
+            },
+            {
+                pergunta: "7. O que acontece quando a corrente elétrica aumenta?",
+                resposta: "O campo magnético produzido pelo fio também aumenta, mantendo as demais condições."
+            },
+            {
+                pergunta: "8. O que é indução eletromagnética?",
+                resposta: "É a produção de uma tensão elétrica pela variação do fluxo magnético."
+            },
+            {
+                pergunta: "9. Quem descobriu a indução eletromagnética?",
+                resposta: "Michael Faraday, em 1831."
+            },
+            {
+                pergunta: "10. O que é a Lei de Faraday?",
+                resposta: "Ela relaciona a tensão induzida à rapidez de variação do fluxo magnético."
+            },
+            {
+                pergunta: "11. O que é a Lei de Lenz?",
+                resposta: "A corrente induzida cria um campo magnético que se opõe à variação que a produziu."
+            },
+            {
+                pergunta: "12. O que é um solenoide?",
+                resposta: "É uma bobina de fio condutor que produz campo magnético quando percorrida por corrente."
+            },
+            {
+                pergunta: "13. O que é força magnética?",
+                resposta: "É a força que um campo magnético exerce sobre cargas em movimento ou correntes elétricas."
+            },
+            {
+                pergunta: "14. O que é um motor elétrico?",
+                resposta: "É um aparelho que transforma energia elétrica em energia mecânica."
+            },
+            {
+                pergunta: "15. O que é um gerador elétrico?",
+                resposta: "É um dispositivo que transforma energia mecânica em energia elétrica."
+            },
+            {
+                pergunta: "16. Qual é a função de um transformador?",
+                resposta: "Alterar os níveis de tensão elétrica por indução eletromagnética."
+            },
+            {
+                pergunta: "17. O que é fluxo magnético?",
+                resposta: "É uma medida da quantidade de campo magnético que atravessa uma determinada superfície."
+            },
+            {
+                pergunta: "18. O que é a experiência de Oersted?",
+                resposta: "Demonstrou que uma corrente elétrica pode produzir um campo magnético."
+            },
+            {
+                pergunta: "19. O que são ondas eletromagnéticas?",
+                resposta: "São oscilações dos campos elétrico e magnético que se propagam pelo espaço."
+            },
+            {
+                pergunta: "20. Cite exemplos de ondas eletromagnéticas.",
+                resposta: "Luz visível, ondas de rádio, micro-ondas, infravermelho, ultravioleta, raios X e gama."
+            }
+        ];
+
+        let indice = 0;
+
+        const flashcard = document.getElementById("flashcard");
+
+        function mostrarCard() {
+            flashcard.classList.remove("virado");
+
+            document.getElementById("pergunta").textContent =
+                cards[indice].pergunta;
+
+            document.getElementById("resposta").textContent =
+                cards[indice].resposta;
+
+            document.getElementById("contador").textContent =
+                `Pergunta ${indice + 1} de ${cards.length}`;
+
+            document.getElementById("barra").style.width =
+                `${((indice + 1) / cards.length) * 100}%`;
+        }
+
+        function virarCard() {
+            flashcard.classList.toggle("virado");
+        }
+
+        function virarBotao(event) {
+            event.stopPropagation();
+            virarCard();
+        }
+
+        function proximo(event) {
+            if (event) event.stopPropagation();
+
+            indice = (indice + 1) % cards.length;
+            mostrarCard();
+        }
+
+        function anterior(event) {
+            if (event) event.stopPropagation();
+
+            indice = (indice - 1 + cards.length) % cards.length;
+            mostrarCard();
+        }
+
+        function reiniciar() {
+            indice = 0;
+            mostrarCard();
+        }
+
+        mostrarCard();
+    </script>
+
+</body>
+</html>
